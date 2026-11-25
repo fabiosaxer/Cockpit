@@ -39,7 +39,6 @@ type Craft = "jet" | "eagle" | "balloon" | "glider" | "biplane" | "paper";
 
 function zurichParts(now: Date) {
   const p = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Zurich",
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",

@@ -3,13 +3,16 @@ import { Clock, CrewRest, Greeting, WeatherBadge } from "@/components/Clock";
 import { LiveLogo } from "@/components/LiveLogo";
 import { Sky } from "@/components/Sky";
 import { Nav } from "@/components/Nav";
-import { formatLong, todayISO } from "@/lib/dates";
+import { formatLong } from "@/lib/dates";
+import { serverToday } from "@/lib/today";
+import { TimeZoneSync } from "@/components/TimeZoneSync";
 
 export const dynamic = "force-dynamic";
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative overflow-x-clip">
+      <TimeZoneSync />
       <Sky birthday={process.env.BIRTHDAY} />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32 sm:pb-12">
@@ -20,7 +23,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <div className="text-xl leading-tight font-black">
                 <Greeting />, Fabio
               </div>
-              <div className="text-sm font-semibold opacity-90">{formatLong(todayISO())}</div>
+              <div className="text-sm font-semibold opacity-90">{formatLong(await serverToday())}</div>
               <CrewRest />
             </div>
           </Link>

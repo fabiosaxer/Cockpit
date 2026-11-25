@@ -1,12 +1,13 @@
 import { createAbsence, deleteAbsence } from "@/app/actions";
+import { serverToday } from "@/lib/today";
 import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { loadAbsences, loadPackCounts } from "@/lib/data";
-import { diffDays, formatRange, todayISO } from "@/lib/dates";
+import { diffDays, formatRange } from "@/lib/dates";
 
 export default async function AbsencesPage() {
   const absences = await loadAbsences();
-  const today = todayISO();
+  const today = await serverToday();
   const upcoming = absences.filter((a) => a.end_date >= today);
   const past = absences.filter((a) => a.end_date < today).reverse();
   const packs = await loadPackCounts(upcoming.map((a) => a.id));

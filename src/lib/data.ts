@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "./supabase/server";
 import { addDays, todayISO } from "./dates";
+import { getTimeZone, serverToday } from "./today";
 import { eventsToItems } from "./events";
 import type { Absence, AbsenceItem, Area, IpaCandidate, Item, ItemType, Project, Referee, RefereeQuota, CalendarCategory, StudyModule } from "./types";
 
@@ -63,7 +64,7 @@ export const loadCockpit = cache(async (): Promise<Cockpit> => {
 
 async function loadCockpitOnce(): Promise<Cockpit> {
   const { supabase } = await requireSession();
-  const today = todayISO();
+  const today = await serverToday();
   const [areas, types, items, projects, absences, milestones, modules] = await Promise.all([
     supabase.from("areas").select("*").order("sort"),
     supabase.from("item_types").select("*").order("sort"),
@@ -96,7 +97,7 @@ export async function loadAbsences(): Promise<Absence[]> {
   const { data, error } = await supabase
     .from("absences")
     .select("*")
-    .gte("end_date", addDays(todayISO(), -60))
+    .gte("end_date", addDays(await serverToday(), -60))
     .order("start_date");
   if (error) throw new Error(error.message);
   return data as Absence[];
@@ -169,13 +170,13 @@ export async function loadOutlookRaw(): Promise<{
   if (!outlookConfigured()) return { status: "off", events: [], categories: [] };
   const { supabase } = await requireSession();
   try {
-    const today = todayISO();
+    const today = await serverToday();
     const [token, cats] = await Promise.all([
       getAccessToken(supabase),
       supabase.from("calendar_categories").select("*"),
     ]);
     if (!token) return { status: "disconnected", events: [], categories: [] };
-    const events = await fetchEvents(token, today, addDays(today, 90));
+    const events = await fetchEvents(token, today, addDays(today, 90), await getTimeZone());
     return { status: "ok", events, categories: (cats.data ?? []) as CalendarCategory[] };
   } catch (e) {
     console.error("Outlook:", e);
@@ -185,14 +186,14 @@ export async function loadOutlookRaw(): Promise<{
 
 /** Outlook-Termine als Eintraege. Fehler fuehren nie zum Absturz der Seite. */
 export async function loadOutlookItems(areas: Area[]): Promise<{ status: OutlookStatus; items: Item[] }> {
-  return outlookToItems(await loadOutlookRaw(), areas);
+  return outlookToItems(await loadOutlookRaw(), areas, await serverToday());
 }
 
 export function outlookToItems(
   raw: Awaited<ReturnType<typeof loadOutlookRaw>>,
   areas: Area[],
+  today: string,
 ): { status: OutlookStatus; items: Item[] } {
-  const today = todayISO();
   const items = eventsToItems(raw.events, raw.categories, areas).map((i) =>
     // Mehrtaegige Termine, die vor heute begonnen haben, laufen heute noch
     i.due_date < today ? { ...i, due_date: today } : i,
@@ -206,12 +207,13 @@ export async function loadOverdueHistory(): Promise<{
   firstDay: string | null;
 }> {
   const { supabase } = await requireSession();
-  const since = addDays(todayISO(), -400);
+  const since = addDays(await serverToday(), -400);
+  const tz = await getTimeZone();
   const [done, first] = await Promise.all([
     supabase.from("items").select("due_date, done_at").not("done_at", "is", null).gte("due_date", since),
     supabase.from("items").select("created_at").order("created_at").limit(1),
   ]);
-  const toDay = (ts: string) => todayISO(new Date(ts));
+  const toDay = (ts: string) => todayISO(new Date(ts), tz);
   return {
     done: (done.data ?? []).map((d) => ({ due_date: d.due_date as string, done_date: toDay(d.done_at as string) })),
     firstDay: first.data?.[0] ? toDay(first.data[0].created_at as string) : null,
@@ -264,7 +266,7 @@ export async function loadUpcomingPackCounts(): Promise<Record<string, { done: n
   const { data, error } = await supabase
     .from("absence_items")
     .select("absence_id, checked, absences!inner(end_date)")
-    .gte("absences.end_date", todayISO());
+    .gte("absences.end_date", await serverToday());
   if (error) return {};
   const out: Record<string, { done: number; total: number }> = {};
   for (const r of data ?? []) {

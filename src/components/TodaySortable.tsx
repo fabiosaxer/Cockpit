@@ -25,7 +25,15 @@ import { areaColor } from "@/lib/areaColors";
 import { diffDays, formatShort } from "@/lib/dates";
 import { DoneButton } from "./SubmitButton";
 
-type Row = { id: string; title: string; area_id: string; due_date: string; planned_for: string | null };
+type Row = {
+  id: string;
+  title: string;
+  area_id: string;
+  due_date: string;
+  planned_for: string | null;
+  /** Projekt- oder Fachname */
+  context?: string | null;
+};
 
 function SortableRow({ item, code, today }: { item: Row; code?: string; today: string }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
@@ -62,6 +70,7 @@ function SortableRow({ item, code, today }: { item: Row; code?: string; today: s
       </form>
       <Link href={`/eintrag/${item.id}`} className="min-w-0 flex-1">
         <div className="truncate font-bold">{item.title}</div>
+        {item.context && <div className="truncate text-xs font-bold text-magenta">{item.context}</div>}
         <div className="flex items-center gap-1.5 text-xs text-dim">
           {code && color && (
             <span className="chip" style={{ color, backgroundColor: `${color}1a` }}>

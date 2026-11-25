@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { shiftOutOfAbsences } from "@/lib/absences";
 import { requireSession } from "@/lib/data";
-import { addDays, isISODate, todayISO } from "@/lib/dates";
+import { serverToday } from "@/lib/today";
+import { addDays, isISODate } from "@/lib/dates";
 import { CRITICAL_BUFFER_DAYS, nextDueDate, RECUR_FROM_DONE_AREA } from "@/lib/logic";
 import { ipaSchedule } from "@/lib/ipa";
 import type { Absence, Item, ProjectStatus, RecurUnit } from "@/lib/types";
@@ -70,7 +71,7 @@ function refresh() {
 type Supabase = Awaited<ReturnType<typeof requireSession>>["supabase"];
 
 async function activeAbsences(supabase: Supabase): Promise<Absence[]> {
-  const { data, error } = await supabase.from("absences").select("*").gte("end_date", todayISO());
+  const { data, error } = await supabase.from("absences").select("*").gte("end_date", await serverToday());
   return error ? [] : (data as Absence[]);
 }
 
@@ -129,7 +130,7 @@ export async function completeItem(id: string) {
       recur_unit: item.recur_unit,
       module_id: item.module_id ?? null,
       due_date: shiftOutOfAbsences(
-        nextDueDate(item.due_date, item.recur_every, item.recur_unit, todayISO(), fromDone),
+        nextDueDate(item.due_date, item.recur_every, item.recur_unit, await serverToday(), fromDone),
         await activeAbsences(supabase),
       ),
     });
@@ -488,7 +489,7 @@ export async function setPlannedToday(id: string, plan: boolean) {
   const { supabase } = await requireSession();
   const { error } = await supabase
     .from("items")
-    .update({ planned_for: plan ? todayISO() : null })
+    .update({ planned_for: plan ? await serverToday() : null })
     .eq("id", id);
   if (error) throw new Error(error.message);
   refresh();
@@ -497,7 +498,7 @@ export async function setPlannedToday(id: string, plan: boolean) {
 /** Termin vorbereiten (Outlook oder Cockpit): Aufgabe "Vorbereiten: ..." fuer heute, faellig am Termin. */
 export async function prepareEvent(title: string, areaId: string, eventDate: string) {
   const { supabase } = await requireSession();
-  const today = todayISO();
+  const today = await serverToday();
   const prepTitle = `Vorbereiten: ${title}`;
   // Gibt es die Vorbereitung schon (offen), wird sie nur auf heute gesetzt
   const { data: existing } = await supabase

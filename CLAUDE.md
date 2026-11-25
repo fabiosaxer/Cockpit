@@ -25,7 +25,8 @@ Begriffe: "Demnächst" (im Vorlauf), "Erledigt", "Als Nächstes".
 ## Code-Struktur
 
 - `src/lib/logic.ts`: Vorlauf- und Statuslogik (rein, testbar)
-- `src/lib/dates.ts`: Datumsfunktionen, Zeitzone Europe/Zurich
+- `src/lib/dates.ts`: Datumsfunktionen; `src/lib/today.ts`: „heute“ in der Zeitzone des Geräts (Cookie `tz`,
+  gesetzt von `TimeZoneSync`, Fallback Europe/Zurich). Serverseitig immer `serverToday()` statt `todayISO()`.
 - `src/lib/data.ts`: Laden der Daten, Seed beim ersten Login
 - `src/app/actions.ts`: alle Server Actions
 - `src/app/(app)/`: geschützte Seiten, `src/app/login/`: Login
@@ -59,6 +60,7 @@ Bühler, Studium (ZHAW SML), IPA (Prüfungsexperte), SR-Verantwortlicher FC Zuzw
 - **Heute-Liste:** `todayTasks` = eingeplante (`items.planned_for`, Sonnen-Knopf) plus heute fällige und überfällige
   Aufgaben, ohne Termine (Outlook, Typ "Termin"); Termine stehen im Zeitstrahl. Hervorgehoben zuoberst.
   Reihenfolge per Ziehen am Griff (`items.today_order`, dnd-kit, `TodaySortable`), ohne sichtbare Nummern.
+  Zeigt bei Aufgaben mit Projekt den Projektnamen (bei Studium das Fach).
   Sonnen-Knopf nur zum Vorziehen künftiger Aufgaben oder zum Vorbereiten von Terminen, nicht bei heute Fälligem.
   Nicht erledigte Einträge bleiben auf der Liste. Bei Terminen (Outlook und Typ "Termin") entsteht stattdessen eine Aufgabe „Vorbereiten: …“.
 - **Kritische Termine:** `items.deadline` = echte Frist, `due_date` = Frist minus 7 Tage (`CRITICAL_BUFFER_DAYS`).

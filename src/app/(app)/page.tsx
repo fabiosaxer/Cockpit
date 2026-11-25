@@ -20,7 +20,7 @@ export default async function CockpitPage() {
     loadUpcomingPackCounts(),
   ]);
   const { areas, types, items, projects, absences, milestones, modules, today } = cockpit;
-  const outlook = outlookToItems(outlookRaw, areas);
+  const outlook = outlookToItems(outlookRaw, areas, today);
   const all = classifyAll([...items, ...outlook.items], types, today, absences);
   // Ruhige Termine (z.B. Lektionen) zaehlen nicht in der Lagezeile
   const count = (s: string) => all.filter((i) => i.state === s && !i.event?.quiet).length;
@@ -33,7 +33,7 @@ export default async function CockpitPage() {
         streak={overdueFreeDays(history.done, items.some((i) => i.due_date < today), today, history.firstDay)}
       />
       <CelebrateWatcher open={todayTasks(items, types, today).length} />
-      <TodayList items={all} types={types} areas={areas} today={today} />
+      <TodayList items={all} types={types} areas={areas} projects={projects} modules={modules} today={today} />
       <Timeline items={all} areas={areas} today={today} />
       <AbsenceBanner absences={absences} today={today} packs={packs} />
       {(outlook.status === "relogin" || outlook.status === "error") && (

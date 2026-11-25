@@ -85,9 +85,9 @@ export async function getAccessToken(supabase: Supabase): Promise<string | null>
 }
 
 /** revalidate in Sekunden: Antwort so lange im Server-Cache halten (nur serverseitig, pro Token). */
-export async function graphGet<T>(token: string, path: string, revalidate?: number): Promise<T> {
+export async function graphGet<T>(token: string, path: string, revalidate?: number, timeZone = "Europe/Zurich"): Promise<T> {
   const res = await fetch(path.startsWith("http") ? path : `${GRAPH}${path}`, {
-    headers: { Authorization: `Bearer ${token}`, Prefer: 'outlook.timezone="Europe/Zurich"' },
+    headers: { Authorization: `Bearer ${token}`, Prefer: `outlook.timezone="${timeZone}"` },
     ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
   });
   if (res.status === 401) throw new OutlookAuthError("Graph 401");
@@ -107,7 +107,7 @@ export type OutlookEvent = {
 };
 
 /** Termine im Zeitraum [from, to] (YYYY-MM-DD), Serien bereits aufgeloest. */
-export async function fetchEvents(token: string, from: string, to: string): Promise<OutlookEvent[]> {
+export async function fetchEvents(token: string, from: string, to: string, timeZone?: string): Promise<OutlookEvent[]> {
   const select = "id,subject,isAllDay,isCancelled,categories,webLink,start,end";
   let url: string | null =
     `${GRAPH}/me/calendarView?startDateTime=${from}T00:00:00&endDateTime=${to}T23:59:59` +
@@ -115,7 +115,7 @@ export async function fetchEvents(token: string, from: string, to: string): Prom
   const events: OutlookEvent[] = [];
   for (let page = 0; url && page < 6; page++) {
     // Termine 5 Minuten zwischenspeichern: Abhaken und Navigieren muessen nicht jedes Mal Microsoft fragen
-    const data: { value: OutlookEvent[]; "@odata.nextLink"?: string } = await graphGet(token, url, 300);
+    const data: { value: OutlookEvent[]; "@odata.nextLink"?: string } = await graphGet(token, url, 300, timeZone);
     events.push(...data.value);
     url = data["@odata.nextLink"] ?? null;
   }

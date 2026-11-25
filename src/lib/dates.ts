@@ -3,9 +3,9 @@ import type { RecurUnit } from "./types";
 export const TIME_ZONE = "Europe/Zurich";
 
 /** Heutiges Datum in Zuerich als YYYY-MM-DD. */
-export function todayISO(now: Date = new Date()): string {
+export function todayISO(now: Date = new Date(), timeZone: string = TIME_ZONE): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIME_ZONE,
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

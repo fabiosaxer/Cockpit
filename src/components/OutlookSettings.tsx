@@ -1,8 +1,9 @@
 import { disconnectOutlook, saveCalendarCategory } from "@/app/actions";
 import { requireSession } from "@/lib/data";
-import { addDays, todayISO } from "@/lib/dates";
+import { addDays } from "@/lib/dates";
 import { fetchEvents, getAccessToken, outlookConfigured } from "@/lib/outlook";
 import type { Area, CalendarCategory } from "@/lib/types";
+import { serverToday } from "@/lib/today";
 import { SubmitButton } from "./SubmitButton";
 
 const MESSAGES: Record<string, string> = {
@@ -47,7 +48,7 @@ export async function OutlookSettings({ areas, message, reason }: { areas: Area[
     try {
       const token = await getAccessToken(supabase);
       if (token) {
-        const today = todayISO();
+        const today = await serverToday();
         const events = await fetchEvents(token, today, addDays(today, 180));
         const known = new Set(cats.map((c) => c.category.toLowerCase()));
         discovered = [...new Set(events.flatMap((e) => e.categories))].filter((c) => !known.has(c.toLowerCase()));

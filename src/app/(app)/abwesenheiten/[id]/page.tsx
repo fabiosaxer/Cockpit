@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { addPackItems, copyPackList, deletePackItem, resetPackList, togglePackItem } from "@/app/actions";
+import { serverToday } from "@/lib/today";
 import { SubmitButton } from "@/components/SubmitButton";
 import { loadAbsence } from "@/lib/data";
-import { diffDays, formatRange, todayISO } from "@/lib/dates";
+import { diffDays, formatRange } from "@/lib/dates";
 
 export default async function AbsenceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,7 +16,7 @@ export default async function AbsenceDetailPage({ params }: { params: Promise<{ 
   }
   if (!data) notFound();
   const { absence, items, previous } = data;
-  const today = todayISO();
+  const today = await serverToday();
   const days = diffDays(absence.end_date, absence.start_date) + 1;
   const until = diffDays(absence.start_date, today);
   const done = items.filter((i) => i.checked).length;

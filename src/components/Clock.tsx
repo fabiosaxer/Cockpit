@@ -24,7 +24,7 @@ export function Clock() {
     <div className="font-mono text-xs leading-tight text-right tabular-nums text-white drop-shadow-[0_1px_1px_rgba(10,60,110,0.4)]">
       <div>
         <span className="opacity-75">LT </span>
-        <span className="font-bold">{now ? fmt(now, "Europe/Zurich") : "--:--"}</span>
+        <span className="font-bold">{now ? fmt(now, Intl.DateTimeFormat().resolvedOptions().timeZone) : "--:--"}</span>
       </div>
       <div>
         <span className="opacity-75">UTC </span>
@@ -42,7 +42,7 @@ export function Greeting() {
       setHour(
         // en-GB liefert die reine Zahl ("02"); de-CH wuerde "2 Uhr" liefern
         Number.parseInt(
-          new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Zurich" }).format(
+          new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23" }).format(
             new Date(),
           ),
           10,
@@ -65,7 +65,7 @@ export function CrewRest() {
   useEffect(() => {
     const check = () => {
       const h = Number.parseInt(
-        new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Zurich" }).format(new Date()),
+        new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23" }).format(new Date()),
         10,
       );
       setLate(h >= 1 && h < 5);
