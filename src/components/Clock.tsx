@@ -84,7 +84,7 @@ export function CrewRest() {
 
 /** Kleine Wetteranzeige neben der Uhr (Daten kommen von der Sky-Komponente). */
 export function WeatherBadge() {
-  const [w, setW] = useState<{ kind: string; temp: number; place: string } | null>(null);
+  const [w, setW] = useState<{ kind: string; temp: number; place: string; city?: string | null } | null>(null);
   useEffect(() => {
     const on = (e: Event) => setW((e as CustomEvent).detail);
     window.addEventListener("cockpit:weather", on);
@@ -103,9 +103,16 @@ export function WeatherBadge() {
   return (
     <div
       className="text-right font-mono text-xs leading-tight font-bold text-white drop-shadow-[0_1px_1px_rgba(10,60,110,0.4)]"
-      title={w.place === "default" ? "Wetter in Zuzwil" : "Wetter am Standort"}
+      title={
+        w.place === "device"
+          ? "Wetter am Gerätestandort"
+          : w.place === "ip"
+            ? "Wetter am ungefähren Standort (über die Internetverbindung)"
+            : "Wetter in Zuzwil (Standort nicht verfügbar)"
+      }
     >
       <span aria-hidden="true">{icon[w.kind] ?? ""}</span> {w.temp}°
+      {w.city && <span className="block max-w-24 truncate text-[0.6rem] font-semibold opacity-80">{w.city}</span>}
     </div>
   );
 }
