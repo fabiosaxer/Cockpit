@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createProject } from "@/app/actions";
 import { ProjectCard } from "@/components/ProjectCard";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -12,7 +13,12 @@ export default async function ProjectsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-black text-white drop-shadow-[0_1px_2px_rgba(10,60,110,0.35)]">Projekte</h1>
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-2xl font-black text-white drop-shadow-[0_1px_2px_rgba(10,60,110,0.35)]">Projekte</h1>
+        <Link href="/erfolge" className="rounded-full bg-white/90 px-3 py-1 text-sm font-extrabold text-green shadow">
+          🏆 Erfolge {today.slice(0, 4)} ›
+        </Link>
+      </div>
 
       {sorted.length === 0 && (
         <p className="instrument py-6 text-center text-sm font-bold text-dim">Noch keine aktiven Projekte</p>

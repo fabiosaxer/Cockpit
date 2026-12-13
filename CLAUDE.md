@@ -55,7 +55,8 @@ Bühler, Studium (ZHAW SML), IPA (Prüfungsexperte), SR-Verantwortlicher FC Zuzw
   in keinem früheren Jahr als SR geführt war. Bis Ende Juni zeigt die App standardmässig die anstehende Saison.
 - **Projekte:** Statusampel (grün, gelb, rot) und terminierte Meilensteine. Ein Meilenstein ist ein normaler Eintrag
   (Typ "Projekt-Meilenstein", `project_id` gesetzt) und erscheint mit Vorlauf im Cockpit. Die Felder `next_step` und
-  `next_milestone` in `projects` werden nicht mehr verwendet.
+  `next_milestone` in `projects` werden nicht mehr verwendet. Abschliessen mit `outcome` ("success" oder null);
+  Jahresrückblick `/erfolge` (`loadYearReview`): Erfolge, Meilensteine, erledigte Aufgaben pro Bereich, IPAs.
 - **Studium:** Fächer in `study_modules` (pro Semester, archivierbar). Einträge im Bereich ZHAW haben optional `module_id`.
 - **Heute-Liste:** `todayTasks` = eingeplante (`items.planned_for`, Sonnen-Knopf) plus heute fällige und überfällige
   Aufgaben, ohne Termine (Outlook, Typ "Termin"); Termine stehen im Zeitstrahl. Hervorgehoben zuoberst.

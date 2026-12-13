@@ -276,3 +276,46 @@ export async function loadUpcomingPackCounts(): Promise<Record<string, { done: n
   }
   return out;
 }
+
+export type YearReview = {
+  year: number;
+  projects: Project[];
+  milestonesDone: number;
+  /** Erledigte Eintraege pro Bereich (ohne Meilensteine) */
+  doneByArea: Record<string, number>;
+  ipaCount: number;
+  absenceDays: number;
+};
+
+/** Jahresrueckblick: abgeschlossene Projekte und erledigte Arbeit eines Kalenderjahres. */
+export async function loadYearReview(year: number): Promise<YearReview> {
+  const { supabase } = await requireSession();
+  const from = `${year}-01-01`;
+  const to = `${year + 1}-01-01`;
+  const [projects, done, ipa, abs] = await Promise.all([
+    supabase.from("projects").select("*").gte("archived_at", from).lt("archived_at", to).order("archived_at", { ascending: false }),
+    supabase.from("items").select("area_id, project_id").gte("done_at", from).lt("done_at", to),
+    supabase.from("ipa_candidates").select("id").gte("start_date", from).lt("start_date", to),
+    supabase.from("absences").select("start_date, end_date").gte("end_date", from).lt("start_date", to),
+  ]);
+  const doneByArea: Record<string, number> = {};
+  let milestonesDone = 0;
+  for (const r of done.data ?? []) {
+    if (r.project_id) milestonesDone++;
+    else doneByArea[r.area_id] = (doneByArea[r.area_id] ?? 0) + 1;
+  }
+  let absenceDays = 0;
+  for (const a of abs.data ?? []) {
+    const s = a.start_date < from ? from : a.start_date;
+    const e = a.end_date >= to ? `${year}-12-31` : a.end_date;
+    absenceDays += Math.round((Date.parse(e) - Date.parse(s)) / 86_400_000) + 1;
+  }
+  return {
+    year,
+    projects: (projects.error ? [] : projects.data) as Project[],
+    milestonesDone,
+    doneByArea,
+    ipaCount: ipa.data?.length ?? 0,
+    absenceDays,
+  };
+}

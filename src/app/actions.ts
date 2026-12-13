@@ -198,12 +198,29 @@ export async function setProjectStatus(id: string, status: ProjectStatus) {
   refresh();
 }
 
-export async function archiveProject(id: string) {
+/** Projekt abschliessen; success = erfolgreich (erscheint in den Erfolgen). */
+export async function archiveProject(id: string, success = false) {
   const { supabase } = await requireSession();
   const { error } = await supabase
     .from("projects")
-    .update({ archived_at: new Date().toISOString() })
+    .update({ archived_at: new Date().toISOString(), outcome: success ? "success" : null })
     .eq("id", id);
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+/** Ergebnis eines abgeschlossenen Projekts nachtraeglich setzen. */
+export async function setProjectOutcome(id: string, success: boolean) {
+  const { supabase } = await requireSession();
+  const { error } = await supabase.from("projects").update({ outcome: success ? "success" : null }).eq("id", id);
+  if (error) throw new Error(error.message);
+  refresh();
+}
+
+/** Abgeschlossenes Projekt wieder aktiv machen. */
+export async function reopenProject(id: string) {
+  const { supabase } = await requireSession();
+  const { error } = await supabase.from("projects").update({ archived_at: null, outcome: null }).eq("id", id);
   if (error) throw new Error(error.message);
   refresh();
 }

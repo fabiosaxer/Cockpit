@@ -6,6 +6,7 @@ import type { Item, Project, ProjectStatus } from "@/lib/types";
 import { AreaChip } from "./AreaChip";
 import { StatusLight, STATUS_LABEL } from "./StatusLight";
 import { DoneButton, SubmitButton } from "./SubmitButton";
+import { SuccessButton } from "./SuccessButton";
 
 const STATUSES: ProjectStatus[] = ["green", "amber", "red"];
 
@@ -130,9 +131,15 @@ export function ProjectCard({
           <input name="title" defaultValue={project.title} className="field" aria-label="Titel" />
           <SubmitButton className="btn">OK</SubmitButton>
         </form>
-        <form action={archiveProject.bind(null, project.id)} className="mt-2">
-          <SubmitButton className="btn btn-danger w-full">Projekt abschliessen und archivieren</SubmitButton>
-        </form>
+        <div className="mt-3 space-y-2 border-t border-line pt-3">
+          <p className="text-xs font-bold text-dim">Projekt abschliessen</p>
+          <form action={archiveProject.bind(null, project.id, true)}>
+            <SuccessButton />
+          </form>
+          <form action={archiveProject.bind(null, project.id, false)}>
+            <SubmitButton className="btn w-full text-dim">Nur archivieren (ohne Erfolg)</SubmitButton>
+          </form>
+        </div>
       </details>
     </article>
   );

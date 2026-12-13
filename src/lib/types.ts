@@ -48,6 +48,8 @@ export type Project = {
   next_step: string | null;
   next_milestone: string | null;
   archived_at: string | null;
+  /** "success" = erfolgreich abgeschlossen */
+  outcome?: "success" | null;
 };
 
 export type Absence = {
